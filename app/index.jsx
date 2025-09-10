@@ -1,133 +1,142 @@
-import { StyleSheet, Text, View, Image, SafeAreaView } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  View,
+  Image,
+  TextInput,
+  TouchableOpacity,
+} from "react-native";
 import React from "react";
-import Logo from "../assets/temp_logo.webp";
 import { Link } from "expo-router";
 
-const Home = () => {
+export default function Home() {
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+
+  const handleLogin = () => {
+    console.log("Attempting to log in with:", { email, password });
+    // Authentication logic would go here.
+  };
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.content}>
-        <Image source={Logo} style={styles.logo} />
+    <View style={styles.screen}>
+      <View style={styles.container}>
+        <Image
+          source={require("../assets/temp_logo.webp")}
+          style={styles.logo}
+        />
 
         <Text style={styles.title}>Suppa</Text>
-
         <Text style={styles.subtitle}>Food from phone to table</Text>
 
-        {/* This is the new button using the Link component directly */}
-        <Link
-          href="/sign_up"
-          style={[styles.button, styles.buttonPrimary]}
-          onPress={() => console.log("Sign Up Pressed")}
-        >
-          <Text style={styles.buttonTextPrimary}>Create Account</Text>
-        </Link>
+        <View style={styles.formContainer}>
+          <TextInput
+            style={styles.input}
+            placeholder="Email"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+          />
+          <TouchableOpacity
+            style={[styles.button, styles.buttonPrimary]}
+            onPress={handleLogin}
+          >
+            <Text style={styles.buttonTextPrimary}>Sign In</Text>
+          </TouchableOpacity>
+        </View>
 
-        {/* This is the new button using the Link component directly */}
-        <Link
-          href="/login"
-          style={[styles.button, styles.buttonSecondary]}
-          onPress={() => console.log("Sign In Pressed")}
-        >
-          <Text style={styles.buttonTextSecondary}>Sign In</Text>
-        </Link>
+        <View style={styles.footerContainer}>
+          <Text style={styles.footerText}>Don't have an account?</Text>
+          <Link href="/sign_up" style={styles.footerLink}>
+            Sign Up
+          </Link>
+        </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
-};
-
-export default Home;
-
-const theme = {
-  colors: {
-    primary: "#007AFF",
-    background: "#F5F5F7",
-    text: "#222",
-    textSecondary: "#666",
-    white: "#FFFFFF",
-    black: "#000",
-    transparent: "transparent",
-  },
-  fontSizes: {
-    title: 40,
-    body: 16,
-  },
-  fontWeights: {
-    bold: "bold",
-    semiBold: "600",
-  },
-  spacing: {
-    small: 8,
-    medium: 15,
-    large: 20,
-    xlarge: 24,
-    xxlarge: 50,
-  },
-  sizing: {
-    borderRadius: 12,
-    buttonWidth: 200,
-  },
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.background,
-  },
-  content: {
+  screen: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    padding: theme.spacing.large,
+    backgroundColor: "#F5F5F7",
+  },
+  container: {
+    width: "90%",
+    maxWidth: 400,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
   },
   logo: {
     width: 120,
     height: 120,
+    marginBottom: 24,
     resizeMode: "contain",
-    marginBottom: theme.spacing.xlarge,
   },
   title: {
-    fontSize: theme.fontSizes.title,
-    fontWeight: theme.fontWeights.bold,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.small,
+    fontSize: 40,
+    fontWeight: "bold",
+    color: "#222",
+    marginBottom: 8,
   },
   subtitle: {
-    fontSize: theme.fontSizes.body,
-    color: theme.colors.textSecondary,
-    marginBottom: theme.spacing.xxlarge,
+    fontSize: 16,
+    color: "#666",
+    marginBottom: 40,
+  },
+  formContainer: {
+    width: "100%",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  input: {
+    width: "100%",
+    backgroundColor: "#FFF",
+    padding: 15,
+    borderRadius: 12,
+    fontSize: 16,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: "#E0E0E0",
+    color: "#222",
   },
   button: {
-    width: theme.sizing.buttonWidth,
-    paddingVertical: theme.spacing.medium,
+    width: "100%",
+    padding: 15,
     alignItems: "center",
-    borderRadius: theme.sizing.borderRadius,
-    marginBottom: theme.spacing.medium,
+    justifyContent: "center",
+    borderRadius: 12,
   },
   buttonPrimary: {
-    backgroundColor: theme.colors.primary,
-    // iOS Shadow
-    shadowColor: theme.colors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    textAlign: "center",
-    // Android Shadow
-    elevation: 5,
-  },
-  buttonSecondary: {
-    backgroundColor: theme.colors.transparent,
-    borderWidth: 1,
-    textAlign: "center",
-    borderColor: theme.colors.primary,
+    backgroundColor: "#007AFF",
   },
   buttonTextPrimary: {
-    color: theme.colors.white,
-    fontSize: theme.fontSizes.body,
-    fontWeight: theme.fontWeights.semiBold,
+    color: "#FFF",
+    fontSize: 16,
+    fontWeight: "600",
   },
-  buttonTextSecondary: {
-    color: theme.colors.primary,
-    fontSize: theme.fontSizes.body,
-    fontWeight: theme.fontWeights.semiBold,
+  footerContainer: {
+    flexDirection: "row",
+    marginTop: 20,
+    alignItems: "center",
+  },
+  footerText: {
+    color: "#666",
+    fontSize: 14,
+  },
+  footerLink: {
+    color: "#007AFF",
+    fontSize: 14,
+    fontWeight: "600",
+    marginLeft: 4,
   },
 });
