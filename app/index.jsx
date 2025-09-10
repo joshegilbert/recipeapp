@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, Image, SafeAreaView } from "react-native";
 import React from "react";
-import Logo from "../assets/img/temp_logo.webp";
+import Logo from "../assets/temp_logo.webp";
 import { Link } from "expo-router";
 
 const Home = () => {
