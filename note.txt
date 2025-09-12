@@ -1,0 +1,11 @@
+// Run the backend normally (just Node)
+npm run backend:start  
+
+// Run backend with auto-restart (watching for changes)
+npm run backend:dev  
+
+// Run Expo frontend only
+npm start  
+
+// Run BOTH frontend + backend together
+npm run dev  

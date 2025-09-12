@@ -59,5 +59,9 @@ app.post("/recipes", async (req, res) => {
   }
 });
 
+app.get("/test", (req, res) => {
+  res.json({ message: "Backend is working!" });
+});
+
 const PORT = process.env.PORT || config.server.port;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));

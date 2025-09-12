@@ -7,7 +7,7 @@ import {
   StyleSheet,
   Alert,
 } from "react-native";
-import { useRouter } from "expo-router"; // for navigation
+import { useRouter } from "expo-router";
 
 export default function SignUp() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export default function SignUp() {
     }
 
     try {
-      const response = await fetch("http://localhost:5000/signup", {
+      const response = await fetch("http://localhost:5000/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ full_name: fullName, email, password }),
@@ -69,6 +69,13 @@ export default function SignUp() {
 
       <TouchableOpacity style={styles.button} onPress={handleSignUp}>
         <Text style={styles.buttonText}>Create Account</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        onPress={() => router.push("/login")}
+        style={{ marginTop: 15 }}
+      >
+        <Text style={{ color: "#007AFF" }}>Already have an account? Login</Text>
       </TouchableOpacity>
     </View>
   );
