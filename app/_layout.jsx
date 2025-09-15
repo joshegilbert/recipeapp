@@ -1,31 +1,33 @@
 // app/_layout.jsx
-import React, { useState, useEffect } from "react";
+import React, { useContext } from "react";
 import { Stack } from "expo-router";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AuthProvider, AuthContext } from "../utils/AuthContext";
 
-export default function Layout() {
-  const [isLoggedIn, setIsLoggedIn] = useState(null);
+function InnerLayout() {
+  const { isLoggedIn } = useContext(AuthContext);
 
-  useEffect(() => {
-    const checkLogin = async () => {
-      const token = await AsyncStorage.getItem("token"); // token stored on login
-      setIsLoggedIn(!!token);
-    };
-    checkLogin();
-  }, []);
-
-  if (isLoggedIn === null) return null; // or show a loading spinner
+  // you can customize which screens appear when logged in/out
+  if (isLoggedIn) {
+    return (
+      <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="create" options={{ title: "Create Recipe" }} />
+      </Stack>
+    );
+  }
 
   return (
     <Stack>
-      {isLoggedIn ? (
-        <Stack.Screen name="home" options={{ headerShown: false }} />
-      ) : (
-        <>
-          <Stack.Screen name="login" options={{ headerShown: false }} />
-          <Stack.Screen name="sign_up" options={{ headerShown: false }} />
-        </>
-      )}
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="sign_up" options={{ headerShown: false }} />
     </Stack>
+  );
+}
+
+export default function Layout() {
+  return (
+    <AuthProvider>
+      <InnerLayout />
+    </AuthProvider>
   );
 }

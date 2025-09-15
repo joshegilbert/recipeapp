@@ -9,3 +9,20 @@ npm start
 
 // Run BOTH frontend + backend together
 npm run dev  
+
+
+eventually for the backend:
+
+Add request validation (express-validator) for signup/login and recipes.
+
+Add error logging (winston or simple console wrapper).
+
+Add rate limiting (express-rate-limit) on auth endpoints.
+
+Add unit/integration tests (Jest + Supertest + mongodb-memory-server).
+
+Add CORS whitelist (if you later host web frontend separately).
+
+Consider refresh tokens if you want long sessions with better security.
+
+Add a simple API health route and a README describing endpoints.

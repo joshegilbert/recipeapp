@@ -1,67 +1,85 @@
-import { useState } from "react";
-import { View, TextInput, Button, Alert } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
+// app/login.jsx
+import React, { useState, useContext } from "react";
+import { View, TextInput, Button, Alert, StyleSheet, Text } from "react-native";
 import { useRouter } from "expo-router";
+import { loginApi } from "../utils/api";
+import { AuthContext } from "../utils/AuthContext";
 
 export default function Login() {
   const router = useRouter();
+  const { login } = useContext(AuthContext);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleLogin = async () => {
-    // Call your backend API to verify login
-    const success = true; // replace with API response
-    if (success) {
-      await AsyncStorage.setItem("token", "user-token"); // store token
-      router.replace("/home"); // navigate to home
-    } else {
-      Alert.alert("Login failed");
+    if (!email || !password) {
+      Alert.alert("Please enter email and password");
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await loginApi(email, password);
+      await login(data.token, data.user);
+      router.replace("/home");
+    } catch (err) {
+      console.error("Login error:", err);
+      Alert.alert("Login failed", err.message || "Unknown error");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: "center", padding: 20 }}>
+    <View style={styles.container}>
+      <Text style={styles.title}>Welcome back</Text>
       <TextInput
         placeholder="Email"
         value={email}
         onChangeText={setEmail}
-        style={{ marginBottom: 10, borderWidth: 1, padding: 10 }}
+        style={styles.input}
+        autoCapitalize="none"
+        keyboardType="email-address"
       />
       <TextInput
         placeholder="Password"
         value={password}
         secureTextEntry
         onChangeText={setPassword}
-        style={{ marginBottom: 10, borderWidth: 1, padding: 10 }}
+        style={styles.input}
       />
-      <Button title="Login" onPress={handleLogin} />
+      <Button
+        title={loading ? "Logging in..." : "Login"}
+        onPress={handleLogin}
+      />
+      <View style={{ height: 12 }} />
+      <Text style={{ textAlign: "center" }}>
+        Don't have an account?{" "}
+        <Text
+          style={{ color: "#007AFF" }}
+          onPress={() => router.push("/sign_up")}
+        >
+          Sign up
+        </Text>
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
+  container: { flex: 1, justifyContent: "center", padding: 20 },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    marginBottom: 20,
+    textAlign: "center",
   },
-  title: { fontSize: 32, fontWeight: "bold", marginBottom: 30 },
   input: {
-    width: "100%",
-    padding: 15,
-    marginVertical: 8,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: "#ccc",
-    borderRadius: 12,
+    padding: 12,
+    borderRadius: 10,
   },
-  button: {
-    width: "100%",
-    padding: 15,
-    backgroundColor: "#007AFF",
-    borderRadius: 12,
-    alignItems: "center",
-    marginTop: 20,
-  },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
 });

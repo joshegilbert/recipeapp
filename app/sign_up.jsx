@@ -1,3 +1,4 @@
+// app/sign_up.jsx
 import React, { useState } from "react";
 import {
   View,
@@ -8,44 +9,37 @@ import {
   Alert,
 } from "react-native";
 import { useRouter } from "expo-router";
+import { signupApi } from "../utils/api";
 
 export default function SignUp() {
   const router = useRouter();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSignUp = async () => {
     if (!fullName || !email || !password) {
       Alert.alert("Please fill in all fields");
       return;
     }
-
+    setLoading(true);
     try {
-      const response = await fetch("http://localhost:5000/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name: fullName, email, password }),
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-        Alert.alert("Success!", "Account created", [
-          { text: "OK", onPress: () => router.push("/index") },
-        ]);
-      } else {
-        Alert.alert("Error", data.message);
-      }
+      await signupApi(fullName, email, password);
+      Alert.alert("Success", "Account created. Please log in.", [
+        { text: "OK", onPress: () => router.push("/login") },
+      ]);
     } catch (err) {
-      console.error(err);
-      Alert.alert("Error", "Server unreachable");
+      console.error("Signup error:", err);
+      Alert.alert("Sign up failed", err.message || "Unknown error");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Sign Up</Text>
-
+      <Text style={styles.title}>Create an account</Text>
       <TextInput
         style={styles.input}
         placeholder="Full Name"
@@ -58,6 +52,7 @@ export default function SignUp() {
         value={email}
         onChangeText={setEmail}
         keyboardType="email-address"
+        autoCapitalize="none"
       />
       <TextInput
         style={styles.input}
@@ -66,44 +61,47 @@ export default function SignUp() {
         onChangeText={setPassword}
         secureTextEntry
       />
-
-      <TouchableOpacity style={styles.button} onPress={handleSignUp}>
-        <Text style={styles.buttonText}>Create Account</Text>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={handleSignUp}
+        disabled={loading}
+      >
+        <Text style={styles.buttonText}>
+          {loading ? "Creating..." : "Create Account"}
+        </Text>
       </TouchableOpacity>
-
       <TouchableOpacity
         onPress={() => router.push("/login")}
-        style={{ marginTop: 15 }}
+        style={{ marginTop: 16 }}
       >
-        <Text style={{ color: "#007AFF" }}>Already have an account? Login</Text>
+        <Text style={{ color: "#007AFF", textAlign: "center" }}>
+          Already have an account? Login
+        </Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
+  container: { flex: 1, justifyContent: "center", padding: 20 },
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    marginBottom: 18,
+    textAlign: "center",
   },
-  title: { fontSize: 32, fontWeight: "bold", marginBottom: 30 },
   input: {
-    width: "100%",
-    padding: 15,
-    marginVertical: 8,
+    marginBottom: 12,
     borderWidth: 1,
     borderColor: "#ccc",
-    borderRadius: 12,
+    padding: 12,
+    borderRadius: 10,
   },
   button: {
-    width: "100%",
-    padding: 15,
     backgroundColor: "#007AFF",
-    borderRadius: 12,
+    padding: 14,
+    borderRadius: 10,
     alignItems: "center",
-    marginTop: 20,
   },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  buttonText: { color: "#fff", fontWeight: "700" },
 });
